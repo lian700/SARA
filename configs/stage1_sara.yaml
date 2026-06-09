@@ -1,0 +1,88 @@
+# SARA — Stage 1 saliency aligner (paper "Full" configuration)
+# ---------------------------------------------------------------------------
+# Trains the lightweight aligner on top of frozen V-JEPA 2.1 + SAM 3.1 +
+# Qwen3-VL-Embedding backbones. Per-entity SAM masks supervise the saliency
+# head (BCE), and a caption-level InfoNCE calibrates the cross-attention
+# fusion. ${VAR} placeholders are expanded from the shell environment by
+# `python -m sara.cli`. See `.env.example` for the variable definitions.
+# ---------------------------------------------------------------------------
+
+# ----- Data -----
+json_dir:           ${SARA_DATA_ROOT}/manifests/stage1
+min_duration:       0.0
+max_caption_len:    2048
+
+# ----- Frozen backbones -----
+vjepa_ckpt:         ${SARA_VJEPA_WEIGHTS}
+model_name:         vit_gigantic_xformers
+encoder_img_size:   384
+
+sam31_ckpt:         ${SARA_SAM3_WEIGHTS}/sam3.1_multiplex.pt
+sam31_min_coverage: 0.005
+sam3_all_frames:    true
+num_keyframes:      32
+sam3_max_queries:   200
+
+predictor_ckpt:     ${SARA_QWEN_WEIGHTS}
+predictor_type:     qwen3_vl_emb
+y_encoder_ckpt:     ${SARA_QWEN_WEIGHTS}
+y_encoder_type:     qwen3_vl_emb
+
+# ----- Optional Qwen3-VL prompt simplifier (remote sglang server) -----
+# When set, long MTSS entity descriptions are rewritten into short SAM-friendly
+# noun phrases (and disambiguated by per-entity bboxes when multiple entities
+# share a category) by a Qwen3-VL chat server hosted via sglang. Bring the
+# server up with `bash scripts/run_sglang_server.sh` and then uncomment the
+# two lines below (or set SARA_QWEN_SGLANG_API in your environment).
+# qwen_simplify_api:   ${SARA_QWEN_SGLANG_API}
+# qwen_simplify_model: Qwen/Qwen3-VL-4B-Instruct
+
+# ----- Video preprocessing -----
+num_frames:         32
+img_height:         384
+img_width:          384
+patch_size:         16
+tubelet_size:       2
+dynamic_resolution: false
+max_edge:           480
+
+# ----- Aligner architecture -----
+visual_dim:         1664
+num_ca_heads:       8
+num_ca_depth:       6
+num_ca_layers:      2
+temperature:        0.07
+
+# ----- Paper ablation knobs (Tab. tab:stage1_diagnostics) -----
+# Full row uses all three at the values below.
+# To reproduce the ablation rows, override:
+#   "w/o NCE"              : nce_weight: 0.0
+#   "w/o entity-separated" : entity_align_mode: false
+#   "w/o NCE w/o entity"   : nce_weight: 0.0  +  entity_align_mode: false
+saliency_weight:    1.0
+nce_weight:         1.0
+entity_align_mode:  true
+entity_chunk_size:  -1
+gather_across_gpus: false
+gradient_checkpointing: true
+
+# ----- Optimisation -----
+batch_size:         2
+lr:                 5.0e-5
+min_lr:             1.0e-6
+weight_decay:       0.01
+num_epochs:         1
+warmup_iters:       500
+grad_clip:          1.0
+num_workers:        4
+
+# ----- Logging / checkpoints -----
+output_dir:         ${SARA_OUTPUT_ROOT}/stage1_sara
+log_interval:       1
+save_interval:      500
+max_keep_ckpts:     20
+resume_from_latest: true
+
+# ----- Visualization (hook-based, 0 = disabled) -----
+viz_interval:       50
+viz_samples:        1

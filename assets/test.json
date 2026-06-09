@@ -1,0 +1,72 @@
+[
+  {
+    "source_id": "example_video_001",
+    "cos_url": "videos/example_001.mp4",
+    "duration": 4.17,
+    "fps": 24.0,
+    "frames": 100,
+    "video_size": [1920, 1080],
+    "structured_caption": {
+      "english": {
+        "scene_description": "An intense close-up shot focuses on a young man in a dimly lit environment. He introduces himself and asks the viewer a question, creating a suspenseful tone.",
+        "global_style": "The video features a cinematic style with high-definition visuals. The color palette is desaturated with cool tones. The lighting is low-key and high-contrast, creating a mysterious mood.",
+        "references": [
+          {
+            "ref_id": "PERSON_1",
+            "type": "person",
+            "semantic_description": "The man speaking directly to someone off-camera.",
+            "appearance_anchor": {
+              "id_features": {
+                "detail_description": "A young man in his late 20s with dark, neatly styled short hair, prominent eyebrows, and rectangular glasses. He wears a high-collared coat in a muted brownish-grey color.",
+                "timestamp": "2.1"
+              },
+              "attributes": {
+                "clothing": "A high-collared, tan coat.",
+                "hairstyle": "Neat, dark short hair.",
+                "accessories": "Rectangular glasses with dark frames."
+              }
+            }
+          },
+          {
+            "ref_id": "SCENE_1",
+            "type": "scene",
+            "semantic_description": "A dark, interior location with modern furnishings.",
+            "appearance_anchor": {
+              "id_features": {
+                "detail_description": "A dimly lit, enclosed interior space with white wall panels and grooved patterns. The aesthetic is modern and sterile.",
+                "timestamp": ""
+              },
+              "attributes": {}
+            }
+          }
+        ],
+        "events": [
+          {
+            "event_id": "DIALOGUE_1",
+            "type": "dialogue",
+            "time_range": [0.1, 3.6],
+            "content": {
+              "speaker": "PERSON_1",
+              "line": "I'm Samir. Do you remember what happened to you?",
+              "description": "The dialogue is delivered in English with a calm, serious tone."
+            }
+          }
+        ],
+        "shots": [
+          {
+            "shot_id": "shot_1",
+            "time_range": [0.0, 4.4],
+            "visual_description": "In a static high-angle close-up shot within [SCENE_1], [PERSON_1] speaks directly to camera with a serious expression. Key lighting illuminates the right side of his face.",
+            "camera": {
+              "shot_type": "Close-up",
+              "angle": "High-angle",
+              "movement": "Fixed"
+            },
+            "active_events": ["DIALOGUE_1"],
+            "references_in_shot": ["PERSON_1", "SCENE_1"]
+          }
+        ]
+      }
+    }
+  }
+]

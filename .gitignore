@@ -1,0 +1,73 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- Virtual envs ----
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# ---- Editors / OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# ---- Local data, checkpoints, outputs ----
+data/
+datasets/
+ckpt/
+checkpoints/
+outputs/
+output/
+output-*/
+runs/
+logs/
+wandb/
+tb_logs/
+
+# ---- Hostfiles, internal infrastructure ----
+hosts
+hosts.*
+*.host
+cur.host
+scripts/internal/
+.claude/
+.claude-internal/
+
+# ---- Large binaries that should be tracked elsewhere ----
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.ckpt
+*.npz
+
+# ---- Generated artifacts ----
+*.mp4
+*.png
+*.jpg
+*.jpeg
+!docs/**/*.png
+!docs/**/*.jpg
+# Keep README / documentation figures tracked.
+!assets/figures/**
+!assets/figures/**/*.png
+!assets/figures/**/*.jpg
+!assets/figures/**/*.jpeg
+

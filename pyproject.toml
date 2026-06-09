@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sara"
+version = "0.1.0"
+description = "Semantically Adaptive Relational Alignment for Video Diffusion Models"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+authors = [
+    { name = "Jiesong Lian" },
+    { name = "Zixiang Zhou" },
+    { name = "Ruizhe Zhong" },
+    { name = "Yuan Zhou" },
+    { name = "Qinglin Lu" },
+    { name = "Rui Wang" },
+    { name = "Long Hu" },
+    { name = "Yixue Hao" },
+    { name = "Baoru Huang" },
+]
+keywords = ["video diffusion", "representation alignment", "saliency", "SAM 3.1", "V-JEPA", "Wan2.2"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dynamic = ["dependencies"]
+
+[project.urls]
+Homepage    = "https://lian700.github.io/sara-project-page/"
+Repository  = "https://github.com/lian700/SARA"
+Paper       = "https://arxiv.org/abs/2605.07800"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["sara*"]
+exclude = ["scripts*", "configs*", "docs*"]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]

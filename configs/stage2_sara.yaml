@@ -1,0 +1,88 @@
+# SARA — Stage 2 (continual training of Wan2.2 with the OR-routed
+# masked TRD loss, using the frozen Stage 1 saliency aligner)
+# ---------------------------------------------------------------------------
+# Reproduces the "SARA (full, OR)" row of Tab. tab:ablation. The same trainer
+# also runs a vanilla TRD / SFT control via different configs.
+#
+# To reproduce the Tab. tab:ablation rows that toggle a single design choice,
+# override the indicated knob (edit the YAML, or pass the flag on the command
+# line, e.g. `bash scripts/train_stage2_sara.sh --mask_pair_mode and`):
+#   * Pair-routing operator   : mask_pair_mode = and | or | xor
+#   * "w/o temporal mask"     : pass --no_mask_temporal on the command line
+#                               (a YAML false cannot be expressed as a flag)
+#   * "w/ temporal decay τ=10": temporal_tau = 10.0
+# The other ablation rows ("w/o saliency head", "w/o NCE",
+# "w/o entity-separated") correspond to using a Stage 1 checkpoint that was
+# trained with the matching Stage 1 ablation set in configs/stage1_sara.yaml.
+# ---------------------------------------------------------------------------
+
+# ----- Required paths -----
+pretrained_model_path:    ${SARA_WAN_WEIGHTS}
+json_dir:                 ${SARA_DATA_ROOT}/manifests/stage2
+vjepa_code_dir:           ${VJEPA2_ROOT}
+vjepa_checkpoint:         ${SARA_VJEPA_WEIGHTS}
+output_dir:               ${SARA_OUTPUT_ROOT}/stage2_sara
+
+# ----- Stage 1 aligner (frozen at Stage 2) -----
+sam3_text_aligner_ckpt:   ${SARA_STAGE1_CKPT}
+predictor_ckpt:           ${SARA_QWEN_WEIGHTS}
+
+# ----- Wan2.2 layout -----
+moe_stage:                transformer            # 'transformer' | 'transformer_2'
+align_layers:             [18]
+repa_dim:                 1664
+
+# ----- SARA loss configuration (paper's differentiating block) -----
+# semantic_mode=vjepa     → TRD target = raw V-JEPA features
+# trd_use_mask=true       → Stage 1 saliency routes the TRD pair weights
+# mask_pair_mode=or       → W_ij = w_i + w_j - w_i * w_j (paper default)
+# mask_temporal=true      → mask is applied to the temporal TRD term as well
+# temporal_tau=.inf       → no cross-frame decay (paper default)
+semantic_mode:            vjepa
+trd_use_mask:             true
+mask_pair_mode:           or
+mask_temporal:            true
+temporal_tau:             .inf
+repa_weight:              0.5
+
+# ----- FSDP + Sequence Parallel -----
+sp_size:                  1
+mixed_precision:          bf16
+seed:                     1024
+
+# ----- Optimisation -----
+train_batch_size:         1
+gradient_accumulation_steps: 1
+learning_rate:            5.0e-6
+lr_warmup_steps:          500
+num_epochs:               10
+max_train_steps:          -1
+max_grad_norm:            1.0
+adam_weight_decay:        1.0e-2
+adam_beta1:               0.9
+adam_beta2:               0.999
+adam_epsilon:             1.0e-8
+
+# ----- Diffusion sampling weights -----
+sample_shift:             12.0
+weighting_scheme:         logit_normal
+logit_mean:               0.0
+logit_std:                1.0
+mode_scale:               1.29
+max_timestep_boundary:    1.0
+min_timestep_boundary:    0.875
+
+# ----- Video preprocessing -----
+num_frames:               81
+# 480 x 480
+resolution:               480
+
+dynamic_resolution:       false
+max_edge:                 480
+repa_max_edge:            384
+
+# ----- Logging / checkpoints -----
+checkpointing_steps:      500
+max_keep_checkpoints:     10
+logging_dir:              logs
+dataloader_num_workers:   4

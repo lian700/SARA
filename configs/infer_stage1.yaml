@@ -1,0 +1,26 @@
+# SARA — Stage 1 saliency aligner inference / visualization
+# ---------------------------------------------------------------------------
+# Visualizes cross-attention and saliency predictions across different
+# caption types. ${VAR} placeholders are expanded by `python -m sara.cli`.
+# ---------------------------------------------------------------------------
+
+# ----- Required paths -----
+checkpoint:              ${SARA_STAGE1_CKPT}
+output_dir:              ${SARA_OUTPUT_ROOT}/infer_stage1
+
+# ----- Input (choose one) -----
+# json_sample:  JSON batch mode — loads videos from cos_url, auto-extracts
+#               all caption types per sample.
+# video_path:   Single video mode — uses built-in demo captions or custom
+#               --captions from the command line.
+json_sample:             ${SARA_DATA_ROOT}/prompts/eval_samples.json
+# video_path:            null
+
+# ----- Encoder weights (auto-detected from checkpoint metadata if null) -----
+vjepa_ckpt:              ${SARA_VJEPA_WEIGHTS}
+predictor_ckpt:          ${SARA_QWEN_WEIGHTS}
+
+# ----- Inference params -----
+max_samples:             10
+n_display:               8
+device:                  cuda

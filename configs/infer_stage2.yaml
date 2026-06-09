@@ -1,0 +1,35 @@
+# SARA — Stage 2 distributed text-to-video inference (Wan2.2-T2V-A14B)
+# ---------------------------------------------------------------------------
+# Defaults match the inference setup used to produce the qualitative results
+# in the paper. ${VAR} placeholders are expanded by `python -m sara.cli`.
+# ---------------------------------------------------------------------------
+
+# ----- Required paths -----
+pretrained_model_path:    ${SARA_WAN_WEIGHTS}
+checkpoint_dir:           ${SARA_OUTPUT_ROOT}/stage2_sara/checkpoint-final
+json_path:                ${SARA_DATA_ROOT}/prompts/eval_prompts.json
+output_dir:               ${SARA_OUTPUT_ROOT}/inference
+
+# ----- Sampling -----
+num_frames:               81
+height:                   480
+width:                    0          # 0 = derive from aspect ratio bucket
+dynamic_resolution:       true
+max_edge:                 848
+align_unit:               16
+
+guidance_scale_high:      4.0
+guidance_scale_low:       3.0
+num_steps:                40
+flow_shift:               12.0
+boundary_ratio:           0.875
+moe_stage:                high_noise_model
+dtype:                    bf16
+fps:                      16
+
+# ----- Prompt source -----
+caption_key:              caption        # adjust to match your manifest
+caption_type:             plain          # mtss | plain (both read caption_key)
+video_url_key:            video_path
+max_samples:              200
+seed:                     1024
